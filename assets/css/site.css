@@ -704,7 +704,7 @@ main:not(:has(> .convite:last-child)) + .rodape { margin-top: 64px; }
   .ney__foto img { height: auto; width: min(290px, 76%); }
   .ney__arco { width: min(310px, 84%); }
   .ney__f, .ney__s, .ney .convite__b { order: 3; }
-  .ney__f { margin-top: 10px; }
+  .ney__f { margin-top: -10px; position: relative; }
   .ney__s { margin-top: 12px; }
   .ney .convite__b { margin-top: 22px; }
 }
