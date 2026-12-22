@@ -5,7 +5,7 @@
 
 Todo o texto vai escrito no HTML. Só biblioteca padrão do Python.
 """
-import json, html, re, shutil, struct, sys, pathlib, urllib.parse, datetime
+import functools, json, html, re, shutil, struct, sys, pathlib, urllib.parse, datetime
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 SAIDA = RAIZ / 'publico'
@@ -96,8 +96,12 @@ def tempo(n, cls=''):
     return f'<time datetime="{n["data"]}">{quando(n)}</time>'
 
 
+@functools.lru_cache(None)
 def dim(p):
-    b = p.read_bytes()[:40]
+    if not p.is_file():
+        return 0, 0
+    with p.open('rb') as f:  # só o cabeçalho: a pasta fica no Google Drive
+        b = f.read(40)
     if b[12:16] == b'VP8 ':
         w, h = struct.unpack('<HH', b[26:30]); return w & 0x3fff, h & 0x3fff
     if b[12:16] == b'VP8L':
@@ -143,6 +147,7 @@ ARTES = RAIZ / 'assets' / 'img' / 'patrocinio'
 CHEIA = '(max-width:1000px) 100vw, 1040px'
 
 
+@functools.lru_cache(None)
 def tamanhos(arq, ext):
     """arquivos prontos de uma arte (feitos por tools/artes.py), do menor para o maior"""
     ws = sorted(int(f.stem.rsplit('-', 1)[1]) for f in ARTES.glob(f'{arq}-*.{ext}') if re.fullmatch(re.escape(arq) + r'-\d+', f.stem))
@@ -379,7 +384,7 @@ def giro_porta():
 
 
 def abertura():
-    svg, _ = assinatura(ritmo=.78, inicio=.25)
+    svg, _ = assinatura(ritmo=.42, inicio=.08)
     return f'<div class="abertura" data-abertura aria-hidden="true"><div class="abertura__c">{svg}<p>Notícias de Criciúma e do Sul de Santa Catarina</p></div></div>\n'
 
 

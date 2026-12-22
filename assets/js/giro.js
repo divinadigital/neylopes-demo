@@ -19,7 +19,7 @@
   if (ab && html.classList.contains('abre')) {
     var saiu = false, s = $('.assinatura', ab), marca = $('.marca img.so-claro'), escuro = html.getAttribute('data-tema') === 'escuro';
     if (escuro) marca = $('.marca img.so-escuro');
-    var fimEscrita = (parseFloat(s.style.getPropertyValue('--fim')) || 2.4) * 1000 + 420;
+    var fimEscrita = (parseFloat(s.style.getPropertyValue('--fim')) || 2.4) * 1000 + 180;
     var comecou = performance.now();
     try { var an = $('.tr', s).getAnimations()[0]; if (an && an.currentTime != null) comecou -= +an.currentTime; } catch (e) { /* sem a API, conta daqui */ }
     var sai = function (rapido) {
@@ -31,7 +31,7 @@
         marca.style.visibility = 'hidden';
       }
       ab.classList.add('sai');
-      setTimeout(function () { marca.style.visibility = ''; html.classList.remove('abre'); ab.remove(); }, rapido ? 260 : 820);
+      setTimeout(function () { marca.style.visibility = ''; html.classList.remove('abre'); ab.remove(); }, rapido ? 260 : 580);
     };
     setTimeout(function () { sai(false); }, Math.max(0, fimEscrita - (performance.now() - comecou)));
     ab.addEventListener('click', function () { sai(true); });

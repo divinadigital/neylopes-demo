@@ -429,18 +429,18 @@ a.peca::after { content: ""; position: absolute; inset: 0; border-radius: inheri
 /* ---------- abertura ---------- */
 .abertura { display: none; }
 .abre { overflow: hidden; }
-.abre .abertura { display: grid; place-items: center; position: fixed; inset: 0; z-index: 100; cursor: pointer; animation: some .5s ease 5.5s forwards; }
-.abertura::before { content: ""; position: absolute; inset: 0; background: radial-gradient(46% 52% at 50% 46%, #23264a, transparent 72%), #0d0f22; transition: opacity .55s ease .12s; }
+.abre .abertura { display: grid; place-items: center; position: fixed; inset: 0; z-index: 100; cursor: pointer; animation: some .4s ease 3.5s forwards; }
+.abertura::before { content: ""; position: absolute; inset: 0; background: radial-gradient(46% 52% at 50% 46%, #23264a, transparent 72%), #0d0f22; transition: opacity .4s ease .08s; }
 .abertura__c { position: relative; width: min(560px, 74vw); }
 .abertura .assinatura { transform-origin: 0 0; filter: drop-shadow(0 6px 30px rgba(200, 169, 106, .28)); }
-.abertura p { margin-top: 34px; text-align: center; color: #c9cbdd; font-weight: 500; font-size: clamp(13px, 1.500vw, 16px); opacity: 0; animation: legenda .7s var(--sai) 1.300s forwards; }
+.abertura p { margin-top: 34px; text-align: center; color: #c9cbdd; font-weight: 500; font-size: clamp(13px, 1.500vw, 16px); opacity: 0; animation: legenda .5s var(--sai) .45s forwards; }
 @keyframes legenda { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes some { to { opacity: 0; visibility: hidden; } }
 .abertura.pronta .tr { animation: none; opacity: 1; stroke-dasharray: none; }
 .abertura.sai::before { opacity: 0; }
 .abertura.sai p { animation: none; opacity: 0; transition: opacity .2s; }
-.abertura.sai .assinatura { transition: transform .74s var(--vai), filter .3s; filter: none; }
-.abertura.sai .tr { transition: stroke .45s ease .2s; }
+.abertura.sai .assinatura { transition: transform .54s var(--vai), filter .2s; filter: none; }
+.abertura.sai .tr { transition: stroke .32s ease .14s; }
 .abertura.clara .tr { stroke: #14162e; }
 .abertura.clara .tr--ouro { stroke: #a78540; }
 
@@ -696,9 +696,17 @@ main:not(:has(> .convite:last-child)) + .rodape { margin-top: 64px; }
   .porta__c .bt { padding-inline: 14px; font-size: 14px; }
   .voltas li { flex-basis: 84px; }
   .ney__l { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .ney__t { padding-block: 40px 0; }
-  .ney h1 { width: 74%; margin-bottom: 24px; }
-  .ney__foto img { height: auto; width: min(330px, 84%); }
+  /* no celular: nome, foto e o texto logo abaixo dos pés */
+  .ney__l { padding-block: 28px 44px; }
+  .ney__t { display: contents; }
+  .ney h1 { order: 1; width: min(300px, 80%); margin: 0 auto; }
+  .ney__foto { order: 2; padding-top: 4px; }
+  .ney__foto img { height: auto; width: min(290px, 76%); }
+  .ney__arco { width: min(310px, 84%); }
+  .ney__f, .ney__s, .ney .convite__b { order: 3; }
+  .ney__f { margin-top: 10px; }
+  .ney__s { margin-top: 12px; }
+  .ney .convite__b { margin-top: 22px; }
 }
 @media (max-width: 480px) { .luto ul { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
 
