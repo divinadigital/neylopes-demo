@@ -7,6 +7,11 @@
     if (f) d.style.setProperty('--fs', String(1 + f * 0.125));
   } catch (e) { /* navegação privada */ }
   if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) d.classList.add('js-anima');
+  // abertura com a assinatura: só quando a visita começa pela capa, uma vez por visita
+  try {
+    var nova = !sessionStorage.getItem('nl_abertura'); sessionStorage.setItem('nl_abertura', '1');
+    if (nova && d.classList.contains('js-anima') && location.pathname === d.getAttribute('data-base') && !location.hash) d.classList.add('abre');
+  } catch (e) { /* sem armazenamento, sem abertura */ }
   // segurança: se o script principal falhar, nada fica escondido
   setTimeout(function () { if (!d.classList.contains('js-pronto')) d.classList.remove('js-anima'); }, 3000);
 })();

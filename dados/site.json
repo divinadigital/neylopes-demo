@@ -36,7 +36,7 @@
     {"id": "syntra", "nome": "Syntra", "banner": "syntra", "link": "https://wa.me/554896225170"},
     {"id": "acic", "nome": "ACIC", "banner": "acic", "link": ""},
     {"id": "camara", "nome": "Câmara Municipal de Criciúma", "banner": "camara-criciuma", "link": ""},
-    {"id": "alesc", "nome": "Alesc", "quadrado": "alesc-q", "link": ""},
+    {"id": "alesc", "nome": "Alesc", "quadrado": "alesc-q", "link": "https://alesc.sc.gov.br/agencia/"},
     {"id": "esucri", "nome": "Esucri", "quadrado": "esucri-q", "link": ""},
     {"id": "fabrica", "nome": "Fábrica de Costela", "quadrado": "fabrica-de-costela-q", "link": ""},
     {"id": "infomidia", "nome": "Infomídia", "quadrado": "infomidia-q", "link": ""},

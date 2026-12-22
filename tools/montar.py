@@ -62,6 +62,19 @@ IC = {
 }
 
 
+ASSINA = json.loads((RAIZ / 'dados' / 'assinatura.json').read_text(encoding='utf-8'))
+
+
+def assinatura(cls='', ritmo=1.0, inicio=0.0):
+    """a assinatura "Ney Lopes" escrita letra por letra, na ordem da caneta (começa pelo N)"""
+    t, x = inicio, ''
+    for k in ASSINA:
+        dur = (.07 + k['c'] / 1500) * ritmo
+        x += f'<path class="tr{" tr--ouro" if k["ouro"] else ""}" pathLength="1" d="{k["d"]}" style="--d:{dur:.2f}s;--i:{t:.2f}s"/>'
+        t += dur + (.05 if k['c'] > 120 else .015) * ritmo
+    return f'<svg class="assinatura {cls}" viewBox="0 0 617 299" aria-hidden="true" style="--fim:{t:.2f}s">{x}</svg>', t
+
+
 def ic(n, c=''):
     return f'<svg class="ic {c}" viewBox="0 0 20 20" aria-hidden="true">{IC[n]}</svg>'
 
@@ -126,23 +139,37 @@ def link(n):
 
 
 # ------------------------------------------------------------------ patrocínio
-def arte(p, campo='banner', cedo=False):
+ARTES = RAIZ / 'assets' / 'img' / 'patrocinio'
+CHEIA = '(max-width:1000px) 100vw, 1040px'
+
+
+def tamanhos(arq, ext):
+    """arquivos prontos de uma arte (feitos por tools/artes.py), do menor para o maior"""
+    ws = sorted(int(f.stem.rsplit('-', 1)[1]) for f in ARTES.glob(f'{arq}-*.{ext}') if re.fullmatch(re.escape(arq) + r'-\d+', f.stem))
+    return [(w, u(f'assets/img/patrocinio/{arq}-{w}.{ext}')) for w in ws]
+
+
+def arte(p, campo='banner', cedo=False, sizes=CHEIA):
     arq = p[campo]
-    w, h = dim(RAIZ / 'assets' / 'img' / 'patrocinio' / f'{arq}.webp')
-    src = u(f'assets/img/patrocinio/{arq}.webp')
+    av, we = (', '.join(f'{c} {w}w' for w, c in tamanhos(arq, x)) for x in ('avif', 'webp'))
+    meio = tamanhos(arq, 'webp'); src = meio[len(meio) // 2][1]
+    w, h = (1080, 1080) if campo == 'quadrado' else (1245, 237)
+    # arte pequena não estica além do que aguenta: fica no tamanho nítido, centralizada
+    maior = tamanhos(arq, 'avif')[-1][0]
+    teto = f' style="--teto:{round(maior / 1.5)}px"' if campo == 'quadrado' and maior < 900 else ''
     carga = 'fetchpriority="high"' if cedo else 'loading="lazy"'
-    return f'<img src="{src}" width="{w}" height="{h}" alt="Patrocinador: {e(p["nome"])}" {carga} decoding="async">'
+    return (f'<picture><source type="image/avif" srcset="{av}" sizes="{sizes}"><img src="{src}" srcset="{we}" sizes="{sizes}" width="{w}" height="{h}"{teto} '
+            f'alt="Patrocinador: {e(p["nome"])}" {carga} decoding="async"></picture>')
 
 
-def peca(p, campo='banner', cls='', cedo=False):
+def peca(p, campo='banner', cls='', cedo=False, sizes=CHEIA):
     """uma peça de patrocinador, com link quando houver"""
     ate = f' data-ate="{p["ate"]}"' if p.get('ate') else ''
-    fundo = f' style="--arte:url({u("assets/img/patrocinio/" + p[campo] + ".webp")})"'
-    at = f'class="peca {cls}" data-banner="{p["id"]}"{ate}{fundo}'
+    at = f'class="peca {cls}" data-banner="{p["id"]}"{ate}'
     if p.get('link'):
         fora = '' if p['link'].startswith('tel:') else ' target="_blank"'
-        return f'<a {at} href="{e(p["link"])}"{fora} rel="sponsored noopener">{arte(p, campo, cedo)}</a>'
-    return f'<div {at}>{arte(p, campo, cedo)}</div>'
+        return f'<a {at} href="{e(p["link"])}"{fora} rel="sponsored noopener">{arte(p, campo, cedo, sizes)}</a>'
+    return f'<div {at}>{arte(p, campo, cedo, sizes)}</div>'
 
 
 def casa(cls=''):
@@ -189,13 +216,13 @@ def faixa(cls=''):
 
 def quadrado():
     p = COM_QUADRADO[_vez['q'] % len(COM_QUADRADO)]; _vez['q'] += 1
-    return f'<aside class="quadrado" aria-label="Patrocinador"><p class="selo-pat">Patrocinador</p>{peca(p, "quadrado")}</aside>'
+    return f'<aside class="quadrado" aria-label="Patrocinador"><p class="selo-pat">Patrocinador</p>{peca(p, "quadrado", sizes="(max-width:1000px) 90vw, 340px")}</aside>'
 
 
 def vitrine():
     """faixa contínua com todas as marcas"""
     def fila(oculta=False):
-        x = ''.join(f'<li>{peca(p, "quadrado" if p.get("quadrado") else "banner", "peca--vitrine")}</li>' for p in PAT)
+        x = ''.join(f'<li>{peca(p, "quadrado", "peca--vitrine", sizes="116px") if p.get("quadrado") else peca(p, "banner", "peca--vitrine", sizes="610px")}</li>' for p in PAT)
         x += f'<li><a class="peca peca--vitrine peca--mais" href="{u("anuncie/")}">Sua marca aqui</a></li>'
         if oculta:
             x = x.replace('<a ', '<a tabindex="-1" ').replace(' data-banner=', ' data-copia=')
@@ -264,10 +291,11 @@ def topo(ativa=''):
 {ultimas()}
 <header class="topo" data-topo><div class="wrap topo__linha">
   <a class="marca" href="{u()}" aria-label="Ney Lopes, ir para a capa"><img class="so-claro" src="{u('assets/img/logo-escuro.webp')}" alt="" width="617" height="299"><img class="so-escuro" src="{u('assets/img/logo-claro.webp')}" alt="" width="617" height="299"></a>
-  <nav class="nav" id="nav" aria-label="Editorias"><ul data-menu>{li}<li><a href="{u('sobre-mim/')}"{cv}>A coluna</a></li></ul></nav>
+  <nav class="nav" id="nav" aria-label="Editorias"><ul data-menu><li class="so-menu"><a href="{u()}#giro" data-abre-giro>{ic('toca')}O Giro</a></li>{li}<li><a href="{u('sobre-mim/')}"{cv}>A coluna</a></li></ul></nav>
   <div class="topo__fim">
     <button type="button" class="bt-ic" data-abre-busca aria-label="Buscar notícias">{ic('busca')}</button>
     <button type="button" class="bt-ic" data-tema aria-pressed="false" aria-label="Modo escuro">{ic('lua')}</button>
+    <a class="bt bt--linha bt--giro" href="{u()}#giro" data-abre-giro>{ic('toca')}O Giro</a>
     <a class="bt bt--ouro" data-ima href="{u('anuncie/')}"{ca}>Anuncie</a>
     <button type="button" class="bt-ic menu-bt" data-menu-bt aria-expanded="false" aria-controls="nav" aria-label="Abrir menu">{ic('menu', 'q-toca')}{ic('fecha', 'q-para')}</button>
   </div>
@@ -278,7 +306,7 @@ def rodape(barra=True):
     eds = ''.join(f'<li><a href="{u("editoria/" + x["id"] + "/")}">{x["nome"]}</a></li>' for x in D['editorias'])
     bar = ''
     if barra:
-        itens = ''.join(f'<div class="palco__item{" ativo" if i == 0 else ""}">{peca(p)}</div>' for i, p in enumerate(COM_BANNER))
+        itens = ''.join(f'<div class="palco__item{" ativo" if i == 0 else ""}">{peca(p, sizes="(max-width:620px) 86vw, 560px")}</div>' for i, p in enumerate(COM_BANNER))
         bar = f'''<aside class="barra" data-barra aria-label="Patrocinador" hidden><div class="barra__caixa" data-palco data-segundos="9" data-sorteio><div class="palco palco--banner">{itens}</div>
 <button type="button" class="bt-ic" data-fecha-barra aria-label="Fechar anúncio">{ic('fecha')}</button></div></aside>'''
     return f'''<footer class="rodape"><div class="wrap rodape__linha">
@@ -292,7 +320,7 @@ def rodape(barra=True):
 <div class="aviso" role="status" aria-live="polite" data-aviso></div>'''
 
 
-def pagina(caminho, titulo, desc, corpo, ativa='', img='', canon='', ld=None, barra=True, cls='', tipo='website', preload=''):
+def pagina(caminho, titulo, desc, corpo, ativa='', img='', canon='', ld=None, barra=True, cls='', tipo='website', preload='', antes=''):
     canon = canon or DOM + caminho
     img = img or 'assets/img/og.jpg'
     abs_img = ('https://divinadigital.github.io' + u(img)) if DEMO else DOM + img
@@ -314,10 +342,11 @@ def pagina(caminho, titulo, desc, corpo, ativa='', img='', canon='', ld=None, ba
 <script src="{u('assets/js/boot.js')}?v={VERSAO}"></script>
 <link rel="stylesheet" href="{u('assets/css/site.css')}?v={VERSAO}">
 <script src="{u('assets/js/site.js')}?v={VERSAO}" defer></script>
+<script src="{u('assets/js/giro.js')}?v={VERSAO}" defer></script>
 {dados}
 </head>
 <body class="{cls}">
-{topo(ativa)}
+{antes}{topo(ativa)}
 <main id="conteudo">
 {corpo}
 </main>
@@ -330,6 +359,28 @@ def pagina(caminho, titulo, desc, corpo, ativa='', img='', canon='', ld=None, ba
         arq = arq / 'index.html'
     arq.parent.mkdir(parents=True, exist_ok=True)
     arq.write_text(t, encoding='utf-8')
+
+
+# ------------------------------------------------------------------ o Giro: as 12 notas mais recentes, uma por vez
+GIRO = [n for n in N if n['editoria'] != 'luto' and n.get('capa')][:12]
+
+
+def giro_dados():
+    ns = [dict(i=n['id'], t=n['titulo'], l=lead(n, 190), e=nome_ed(n), d=quando(n), s=n['slug'] + '/', f=n['capa'], p=n['foco'],
+               v=f"{n['id']}.mp4" if (VIDEOS / f"{n['id']}.mp4").exists() else '') for n in GIRO]
+    ap = [dict(i=p['id'], n=p['nome'], k=p.get('link', ''), a=p.get('ate', ''), q=arte(p, 'quadrado', sizes='(max-width:800px) 80vw, 420px')) for p in COM_QUADRADO]
+    return dict(notas=ns, apoio=ap)
+
+
+def giro_porta():
+    li = ''.join(f'<li><button type="button" class="volta" data-giro="{n["id"]}"><span class="volta__f"><span class="foto">{foto(n, "84px")}</span></span><span class="volta__t">{e(n["titulo"])}</span></button></li>' for n in GIRO)
+    return f'''<section class="wrap porta" aria-labelledby="giro-t"><header class="porta__c"><div><h2 id="giro-t">O Giro</h2><p>As {len(GIRO)} notícias mais recentes em 2 minutos, uma por vez.</p></div><a class="bt bt--ouro" data-ima href="#giro" data-abre-giro>{ic('toca')}Começar<span class="so-largo"> o Giro</span></a></header>
+<ul class="voltas">{li}</ul></section>'''
+
+
+def abertura():
+    svg, _ = assinatura(ritmo=.78, inicio=.25)
+    return f'<div class="abertura" data-abertura aria-hidden="true"><div class="abertura__c">{svg}<p>Notícias de Criciúma e do Sul de Santa Catarina</p></div></div>\n'
 
 
 # ------------------------------------------------------------------ capa
@@ -379,9 +430,9 @@ def capa():
     lut = pega('luto', 4)
     s_lut = f'<section class="wrap secao luto">{cab("Luto", u("editoria/luto/"))}<ul>' + ''.join(f'<li><a href="{link(n)}" data-nota>{e(n["titulo"])}</a>{tempo(n)}</li>' for n in lut) + '</ul></section>'
 
-    corpo = master() + hero + vitrine() + s_soc + f'<div class="wrap">{faixa()}</div>' + s_neg + s_vid + s_tres + f'<div class="wrap">{faixa()}</div>' + s_bas + s_lut + convite()
+    corpo = master() + hero + giro_porta() + vitrine() + s_soc + f'<div class="wrap">{faixa()}</div>' + s_neg + s_vid + s_tres + f'<div class="wrap">{faixa()}</div>' + s_bas + s_lut + convite()
     ld = {'@context': 'https://schema.org', '@type': 'NewsMediaOrganization', 'name': 'Ney Lopes', 'url': DOM, 'logo': DOM + 'assets/img/apple-touch-icon.png', 'sameAs': [S['instagram']], 'areaServed': 'Sul de Santa Catarina'}
-    pagina('', 'Ney Lopes: notícias de Criciúma e do Sul de Santa Catarina', S['descricao'], corpo, ld=ld, cls='p-capa')
+    pagina('', 'Ney Lopes: notícias de Criciúma e do Sul de Santa Catarina', S['descricao'], corpo, ld=ld, cls='p-capa', antes=abertura())
 
 
 def reel(n, i):
@@ -499,7 +550,7 @@ def anuncie():
 {sua('meio')}
 <div class="maq__mat"><div><b class="g"></b><b></b><b></b>{sua('materia')}<b></b><b></b><b class="c"></b></div>{sua('quadrado', True)}</div>
 {sua('barra')}</div>'''
-    marcas = ''.join(f'<li>{peca(p, "banner")}</li>' for p in COM_BANNER) + f'<li>{casa()}</li>'
+    marcas = ''.join(f'<li>{peca(p, "banner", sizes="(max-width:700px) 92vw, 612px")}</li>' for p in COM_BANNER) + f'<li>{casa()}</li>'
     corpo = f'''<section class="an-abre"><div class="wrap an-abre__l"><div><h1 data-titulo>Sua marca ao lado das notícias de Criciúma</h1>
 <p>Há 30 anos Ney Lopes conta o que acontece no Sul catarinense, no jornal, na TV e na internet. Anuncie para quem acompanha a coluna.</p>
 <div class="convite__b"><a class="bt bt--ouro" data-ima href="{e(href)}">{rot}</a><a class="bt bt--linha" href="#espacos">Ver os espaços</a></div></div>
@@ -512,13 +563,30 @@ def anuncie():
 
 
 def colunista():
-    corpo = f'''<section class="wrap colunista"><div class="foto"><img src="{u('assets/img/ney.webp')}" alt="Ney Lopes sentado num banco, sorrindo, de camisa preta e jeans" width="900" height="1299" fetchpriority="high"></div>
-<div class="texto"><h1 data-titulo>Ney Lopes, 30 anos de coluna</h1>
-<p>Empresário na área de mídia exterior há mais de 40 anos, Ney Lopes se tornou um dos colunistas mais lidos da região Sul de Santa Catarina. Passou por Jornal da Manhã, Jornal do Dia, Tribuna do Dia, Jornal A Tribuna e Tribuna de Notícias, por mais de 20 anos.</p>
-<p>Nos últimos 10 anos, levou a coluna para o mundo digital. Hoje tem coluna diária no programa Balanço Geral, da NDTV Record Criciúma, e blog no portal ND Mais.</p>
-<p>O estilo continua o mesmo: informação local contada de maneira leve, descontraída e irreverente.</p>
-<div class="convite__b"><a class="bt bt--ouro" href="{u('noticias/')}">Ler as notícias {ic('seta')}</a><a class="bt bt--linha" href="{S['instagram']}" target="_blank" rel="noopener">{ic('insta')}Seguir no Instagram</a></div></div></section>{convite()}'''
-    pagina('sobre-mim/', 'Ney Lopes, o colunista | 30 anos de coluna no Sul catarinense', 'Conheça Ney Lopes, colunista do Sul de Santa Catarina há 30 anos.', corpo, ativa='colunista', img='assets/img/ney.webp')
+    svg, _ = assinatura('assinatura--viva', ritmo=.8, inicio=.2)
+    jornais = ''.join(f'<li>{j}</li>' for j in ('Jornal da Manhã', 'Jornal do Dia', 'Tribuna do Dia', 'Jornal A Tribuna', 'Tribuna de Notícias'))
+    fatos = [('40', 'anos', 'como empresário de mídia exterior'), ('30', 'anos', 'de coluna no Sul catarinense'), ('5', 'jornais', 'impressos no currículo'), ('2', 'milhões', 'de visualizações, marca que o blog no ND Mais já ultrapassou')]
+    ft = ''.join(f'<div><dt>{c}</dt><dd><span data-conta-ate="{a}">{a}</span> {b}</dd></div>' for a, b, c in fatos)
+    etapas = [
+        ('Mídia exterior', 'Mais de 40 anos', '<p>Antes da coluna veio a rua. Ney é empresário do setor de mídia exterior há mais de quatro décadas.</p>'),
+        ('Jornal impresso', 'Mais de 20 anos', f'<p>Foi no papel que a coluna criou leitores. Passou por cinco jornais da região.</p><ul class="jornais">{jornais}</ul>'),
+        ('Internet', 'Últimos 10 anos', '<p>A coluna foi para o digital e virou blog no ND Mais, o maior portal de Santa Catarina.</p>'),
+        ('Televisão', 'Todos os dias', '<p>Coluna eletrônica diária no programa Balanço Geral, da NDTV Record TV Criciúma.</p>'),
+        ('Este portal', 'Agora', f'<p>Sociedade, negócios, bastidores, política e esporte de Criciúma e região em um só lugar.</p><a class="fio-link" href="{u("noticias/")}">Ler as notícias</a>'),
+    ]
+    et = ''.join(f'<li><div class="etapa__c"><span class="etapa__q">{q}</span><h3>{t}</h3>{x}</div></li>' for t, q, x in etapas)
+    ult = [n for n in N if n['editoria'] != 'luto'][:8]
+    corpo = f'''<section class="ney" data-ney><div class="wrap ney__l"><div class="ney__t"><h1 aria-label="Ney Lopes">{svg}</h1>
+<p class="ney__f">Há 30 anos, um dos colunistas mais lidos do Sul catarinense.</p>
+<p class="ney__s">Empresário, comunicador e referência em informação local. No jornal, na TV e na internet, sempre de um jeito leve, descontraído e irreverente.</p>
+<div class="convite__b"><a class="bt bt--ouro" data-ima href="{u()}#giro" data-abre-giro>{ic('toca')}Ver o Giro</a><a class="bt bt--linha" href="{S['instagram']}" target="_blank" rel="noopener">{ic('insta')}Seguir no Instagram</a></div></div>
+<div class="ney__foto"><span class="ney__arco" aria-hidden="true"></span><img src="{u('assets/img/ney.webp')}" alt="Ney Lopes sentado num banco, sorrindo, de camisa preta e jeans" width="900" height="1299" fetchpriority="high"></div></div></section>
+<section class="ney-fatos" aria-label="Ney Lopes em números"><dl class="wrap">{ft}</dl></section>
+<section class="wrap trajeto" data-trajeto><div class="trajeto__c"><h2>Do outdoor à tela do celular</h2><p>O meio mudou várias vezes. O assunto continua o mesmo: quem faz e o que acontece por aqui.</p></div><ol class="etapas"><li class="etapas__fio" aria-hidden="true"><i></i></li>{et}</ol></section>
+<section class="wrap secao" data-fita-caixa>{cab("O que Ney publicou agora", u("noticias/"), com_setas=True)}{fita([cartao(n) for n in ult], "Últimas notícias da coluna")}</section>
+<div class="wrap">{faixa()}</div>{convite()}'''
+    ld = {'@context': 'https://schema.org', '@type': 'ProfilePage', 'mainEntity': {'@type': 'Person', 'name': 'Ney Lopes', 'jobTitle': 'Colunista', 'url': DOM + 'sobre-mim/', 'image': DOM + 'assets/img/ney.webp', 'sameAs': [S['instagram']]}}
+    pagina('sobre-mim/', 'Ney Lopes, o colunista | 30 anos de coluna no Sul catarinense', 'Conheça Ney Lopes, colunista do Sul de Santa Catarina há 30 anos, com passagens por cinco jornais, TV e internet.', corpo, ativa='colunista', img='assets/img/ney.webp', ld=ld, cls='p-ney')
 
 
 def erro404():
@@ -538,6 +606,7 @@ def main():
     noticias(); anuncie(); colunista(); erro404()
     ind = [dict(t=n['titulo'], l=lead(n, 110), e=nome_ed(n), d=quando(n), s=n['slug'] + '/', f=f"assets/img/notas/{n['capa']}-480.webp" if n.get('capa') else '', x=' '.join(p['x'] for p in n['corpo'])[:1500]) for n in N]
     (SAIDA / 'busca.json').write_text(json.dumps(ind, ensure_ascii=False), encoding='utf-8')
+    (SAIDA / 'giro.json').write_text(json.dumps(giro_dados(), ensure_ascii=False), encoding='utf-8')
     if DEMO:
         (SAIDA / 'robots.txt').write_text('User-agent: *\nDisallow: /\n', encoding='utf-8')
         (SAIDA / '.nojekyll').write_text('', encoding='utf-8')

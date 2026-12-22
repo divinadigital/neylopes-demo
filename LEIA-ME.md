@@ -16,12 +16,24 @@ Depois abra http://127.0.0.1:5560/. O servidor gera as páginas ao ligar.
 |---|---|
 | Patrocinadores, links, WhatsApp, destaques e mais lidas | `dados/site.json` |
 | Notícias | `dados/notas.json` |
-| Artes dos patrocinadores | `assets/img/patrocinio/` |
+| Artes dos patrocinadores (originais) | `artes/`, depois rode `python tools/artes.py` |
+| O Giro, a abertura e a página do Ney | `assets/js/giro.js` |
 | Aparência | `assets/css/site.css` |
 | Movimento e carrosséis | `assets/js/site.js` |
 | Estrutura das páginas | `tools/montar.py` |
 
 Depois de mudar os dados ou o `montar.py`, rode `python tools/montar.py`.
+
+## Trocar ou incluir um banner
+
+1. Salve a arte original em `artes/`, em PNG de preferência. Banner largo: 1245 × 237 (ou 2490 × 474, que fica mais nítido). Quadrado: 1080 × 1080, com nome terminado em `-q`.
+2. Rode `python tools/artes.py nome-da-arte`. Ele cria todos os tamanhos em `assets/img/patrocinio/` (não edite essa pasta à mão).
+3. Coloque o nome da arte em `dados/site.json` e rode `python tools/montar.py`.
+
+## O Giro e a abertura
+
+- **O Giro** mostra as 12 notícias mais recentes em tela cheia, com um patrocinador a cada 4. Notícias de Luto não entram. Link direto: `/#giro`.
+- **Abertura**: a assinatura é escrita letra por letra quando a visita começa pela capa, uma vez por visita. Um toque pula. Quem chega direto em uma matéria não vê. O traço está em `dados/assinatura.json`.
 
 ## Patrocinadores
 
@@ -46,6 +58,7 @@ Exibições e cliques são enviados ao `dataLayer` (`banner_visto`, `banner_cliq
 
 ## Ferramentas
 
+- `tools/artes.py`: prepara as artes dos patrocinadores em todos os tamanhos (precisa do Pillow).
 - `tools/importar.py`: traz as notas recentes do site atual, uma por vez (o site limita consultas seguidas).
 - `tools/previas.py`: cria as prévias mudas dos vídeos da capa.
 - `tools/montar.py --demo`: versão do GitHub Pages, sem indexação no Google.
