@@ -1,0 +1,4 @@
+publico/
+__pycache__/
+.claude/
+*.pdf

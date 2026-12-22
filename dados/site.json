@@ -1,0 +1,45 @@
+{
+  "site": {
+    "nome": "Ney Lopes",
+    "dominio": "https://neylopes.net/",
+    "descricao": "Notícias de Criciúma e do Sul de Santa Catarina na coluna de Ney Lopes: sociedade, negócios, bastidores, política, esporte e cidade.",
+    "email": "Neylopess@gmail.com",
+    "whatsapp": "",
+    "instagram": "https://www.instagram.com/neylopesofic/"
+  },
+  "editorias": [
+    {"id": "sociedade", "nome": "Sociedade", "descricao": "Festas, casamentos e recepções do Sul catarinense."},
+    {"id": "negocios", "nome": "Negócios", "descricao": "Empresas, aquisições e trocas de comando."},
+    {"id": "bastidores", "nome": "Bastidores", "descricao": "O que se comenta na cidade antes de virar manchete."},
+    {"id": "cidade", "nome": "Cidade", "descricao": "O dia a dia de Criciúma e região."},
+    {"id": "poder", "nome": "Política", "descricao": "Política, polícia e poder público."},
+    {"id": "esporte", "nome": "Esporte", "descricao": "Criciúma, atletas e torcida da região."},
+    {"id": "luto", "nome": "Luto", "descricao": "As despedidas registradas pela coluna."}
+  ],
+  "capa": {
+    "_nota": "destaques e mais_lidas usam o número (id) da nota. mais_lidas é escolhida à mão na demonstração; no site definitivo vem da contagem real.",
+    "destaques": [979, 978, 977, 975],
+    "mais_lidas": [951, 966, 950, 973, 958],
+    "foco": {"979": "50% 88%"}
+  },
+  "anuncio": {
+    "segundos": 7
+  },
+  "patrocinadores": [
+    {"id": "triangulo", "nome": "Triângulo Segurança", "banner": "triangulo", "link": "tel:+554821021100"},
+    {"id": "locativa", "nome": "Locativa Locações e Vendas", "banner": "locativa", "quadrado": "locativa-q", "link": "http://locativa.com.br"},
+    {"id": "resicolor", "nome": "Resicolor Tintas", "banner": "resicolor-ouro", "banner2": "resicolor", "link": ""},
+    {"id": "itilu", "nome": "Itilu Home Decor", "banner": "itilu", "quadrado": "itilu-q", "link": "https://wa.me/5548999985191"},
+    {"id": "rincao", "nome": "Verão Rincão 2027", "banner": "rincao", "link": "https://balneariorincao.sc.gov.br/pagina/verao-rincao-2027/"},
+    {"id": "hematologika", "nome": "Hematológika", "banner": "hematologika", "link": "https://wa.me/5548999156021"},
+    {"id": "ioa", "nome": "IOA Criciúma", "banner": "ioa", "link": "https://www.instagram.com/ioacriciuma/"},
+    {"id": "syntra", "nome": "Syntra", "banner": "syntra", "link": "https://wa.me/554896225170"},
+    {"id": "acic", "nome": "ACIC", "banner": "acic", "link": ""},
+    {"id": "camara", "nome": "Câmara Municipal de Criciúma", "banner": "camara-criciuma", "link": ""},
+    {"id": "alesc", "nome": "Alesc", "quadrado": "alesc-q", "link": ""},
+    {"id": "esucri", "nome": "Esucri", "quadrado": "esucri-q", "link": ""},
+    {"id": "fabrica", "nome": "Fábrica de Costela", "quadrado": "fabrica-de-costela-q", "link": ""},
+    {"id": "infomidia", "nome": "Infomídia", "quadrado": "infomidia-q", "link": ""},
+    {"id": "refis", "nome": "Refis Forquilhinha", "quadrado": "refis-forquilhinha-q", "link": "", "ate": "2026-12-22"}
+  ]
+}
